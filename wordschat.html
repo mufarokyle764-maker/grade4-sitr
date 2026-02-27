@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Explorer Pro | Grade 4</title>
+    <style>
+        :root {
+            --jungle-green: #27ae60;
+            --sky-blue: #3498db;
+            --sun-yellow: #f1c40f;
+            --berry-red: #e74c3c;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f9f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: var(--jungle-green);
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .progress-container {
+            margin: 20px;
+            font-weight: bold;
+            color: var(--jungle-green);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            width: 90%;
+            max-width: 800px;
+        }
+
+        .word-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 3px solid #ddd;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .word-card.viewed {
+            border-color: var(--jungle-green);
+            background-color: #eafff2;
+        }
+
+        .word-card:hover { transform: scale(1.05); }
+
+        #display-box {
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 20px;
+            border: 4px solid var(--sky-blue);
+            min-height: 180px;
+            text-align: center;
+        }
+
+        .btn-speak {
+            background: var(--sky-blue);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        #quiz-section {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--sun-yellow);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🐾 Vocabulary Jungle 🐾</h1>
+    <p>Explore all words to unlock the Jungle Quiz!</p>
+</header>
+
+<div class="progress-container">
+    Words Explored: <span id="count">0</span> / 4
+</div>
+
+<div class="grid">
+    <div class="word-card" id="card-Courage" onclick="unlockWord('Courage')">Courage</div>
+    <div class="word-card" id="card-Vast" onclick="unlockWord('Vast')">Vast</div>
+    <div class="word-card" id="card-Observe" onclick="unlockWord('Observe')">Observe</div>
+    <div class="word-card" id="card-Magnificent" onclick="unlockWord('Magnificent')">Magnificent</div>
+</div>
+
+<div id="display-box">
+    <h2 id="active-word">Tap a word to start!</h2>
+    <button id="speak-btn" class="btn-speak hidden" onclick="speak()">🔊 Hear Word</button>
+    <p id="active-def" style="font-size: 1.1rem;"></p>
+    <p id="active-sent" style="color: #666; font-style: italic;"></p>
+</div>
+
+<div id="quiz-section">
+    <h3>🦁 Jungle Challenge!</h3>
+    <p id="quiz-question">Which word means "extremely large or huge"?</p>
+    <input type="text" id="quiz-input" placeholder="Type the word here...">
+    <button onclick="checkAnswer()" style="padding: 10px;">Check Answer</button>
+    <p id="quiz-feedback"></p>
+</div>
+
+<script>
+    const vocabulary = {
+        'Courage': {
+            def: "The strength to face pain or grief of fearful situations.",
+            sent: "It took a lot of courage for the kitten to climb down the tall tree."
+        },
+        'Vast': {
+            def: "Of very great extent or quantity; immense.",
+            sent: "The ocean is so vast that we haven't even seen the bottom of most of it!"
+        },
+        'Observe': {
+            def: "To watch someone or something carefully and attentively.",
+            sent: "If you observe the birds, you will see how they build their nests."
+        },
+        'Magnificent': {
+            def: "Impressively beautiful, elaborate, or extravagant.",
+            sent: "The king lived in a magnificent palace made of gold and marble."
+        }
+    };
+
+    let viewedWords = new Set();
+
+    function unlockWord(word) {
+        // Update UI
+        document.getElementById('active-word').innerText = word;
+        document.getElementById('active-def').innerText = vocabulary[word].def;
+        document.getElementById('active-sent').innerText = '"' + vocabulary[word].sent + '"';
+        document.getElementById('speak-btn').classList.remove('hidden');
+        
+        // Track Progress
+        viewedWords.add(word);
+        document.getElementById(`card-${word}`).classList.add('viewed');
+        document.getElementById('count').innerText = viewedWords.size;
+
+        // Unlock Quiz
+        if (viewedWords.size === 4) {
+            document.getElementById('quiz-section').style.display = 'block';
+        }
+    }
+
+    function speak() {
+        const word = document.getElementById('active-word').innerText;
+        const msg = new SpeechSynthesisUtterance(word);
+        window.speechSynthesis.speak(msg);
+    }
+
+    function checkAnswer() {
+        const answer = document.getElementById('quiz-input').value.trim().toLowerCase();
+        const feedback = document.getElementById('quiz-feedback');
+        
+        if (answer === 'vast') {
+            feedback.innerText = "🌟 Correct! You are a Word Explorer!";
+            feedback.style.color = "green";
+        } else {
+            feedback.innerText = "❌ Not quite. Hint: It starts with 'V'...";
+            feedback.style.color = "red";
+        }
+    }
+</script>
+
+</body>
+</html>
